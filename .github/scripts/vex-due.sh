@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Lists, as a JSON array, the releases on the vex branch whose VEX
+# Lists, as a JSON array, the releases in the VEX repo whose VEX
 # document isn't attested to their image yet (.github/workflows/vex.yml):
 #
-#   .github/scripts/vex-due.sh <a checkout of the vex branch> [all]
+#   .github/scripts/vex-due.sh <a checkout of the VEX repo> [all]
 #
 # Only releases changed in the last 8 days, unless "all" is given (after
 # the workflow hasn't run for a while, say). Nothing here is trusted:

@@ -2,12 +2,12 @@
 # Checks one release's VEX document from Securomatic before it's attested to
 # the image (.github/workflows/vex.yml), and prints the image's digest:
 #
-#   .github/scripts/check-vex.sh <the release's folder on the vex branch>
+#   .github/scripts/check-vex.sh <the release's folder in the VEX repo>
 #
 # It checks that:
 # - Securomatic signed the release's basis record, with one of the keys in
-#   .github/securomatic-keys/ (read from main: Securomatic can write to the vex
-#   branch, so a key there proves nothing);
+#   .github/securomatic-keys/ (this repo's, read from main: Securomatic can
+#   write to the VEX repo, so a key there would prove nothing);
 # - the record is the basis of this VEX document, and names an image of
 #   this repo's;
 # - every statement in the document is about that image;
@@ -16,7 +16,7 @@
 #   provenance for main's builds, release.yml's SBOM for a version) says
 #   so.
 #
-# The files are only read: nothing from the vex branch is run. See
+# The files are only read: nothing from the VEX repo is run. See
 # https://securomatic.dev/basis/v1
 set -euo pipefail
 

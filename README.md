@@ -77,8 +77,10 @@ docker run --rm -p 8000:8000 -e SITE_DOMAIN=localhost \
 [Securomatic](https://securomatic.dev) assesses the vulnerabilities
 grype reports in the Debian image, and pushes each release's
 [OpenVEX](https://openvex.dev) document (which say whether the app is
-affected, and why) to the `vex` branch, with a basis record Securomatic
-signs. Hourly, `.github/workflows/vex.yml` checks each new document
+affected, and why) to
+[dave-finlay/gift-exchange-vex](https://github.com/dave-finlay/gift-exchange-vex),
+with a basis record Securomatic signs. Securomatic's GitHub App can
+write there and nowhere in this repo. Hourly, `.github/workflows/vex.yml` checks each new document
 (`.github/scripts/check-vex.sh`: Securomatic's signature, with the key in
 `.github/securomatic-keys/`, and that this repo built the image from the
 commit the record names) and attests it to the image. To get an image's
