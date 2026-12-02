@@ -57,11 +57,8 @@ for sig in $(jq -r '.dsseEnvelope.signatures[].sig' "$bundle"); do
 done
 [ -n "$signer" ] || fail "the basis record isn't signed by any key in $keys"
 
-# Records made before Securomatic was renamed (until November 2026) have
-# autosec's predicate type; take it until both releases' are re-signed.
 case $(jq -r .predicateType "$payload") in
   https://securomatic.dev/basis/v1) ;;
-  https://github.com/dave-finlay/autosec-public/blob/main/basis/v1.md) ;;
   *) fail "it isn't a basis record" ;;
 esac
 subject=$(jq -r '.subject[] | select(.name == "vex.openvex.json") | .digest.sha256' "$payload")
