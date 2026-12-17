@@ -37,7 +37,7 @@ Status: working app, not yet deployed, as of 2026-10-19.
 |---|---|
 | Hosting | One Hetzner cloud server (ARM, Germany or Finland) |
 | Runtime | Docker Compose: the official Caddy image plus the app image |
-| HTTPS | Caddy, with Let's Encrypt certificates renewed automatically |
+| HTTPS | Caddy, with Let's Encrypt certificates (P-384 keys) renewed automatically |
 | App | Django 5.2 LTS under gunicorn (2–3 sync workers), dependencies managed with `uv` (`uv.lock`), base image `python:3.13-slim` (or `python:3.13-alpine`: see below) |
 | Database | SQLite in WAL mode, with a busy timeout and Django's `"transaction_mode": "IMMEDIATE"` |
 | Backups | Backblaze B2 (Amsterdam). Layer 1: Litestream continuous replication, in its own container, with a one-off restore container before the app starts. Layer 2: a nightly `sqlite3 .backup`, encrypted with `age` (the server holds only the public key), in a separate bucket with 30-day Object Lock and a write-only key. 30-day retention. A weekly automated restore test reports to healthchecks.io. |

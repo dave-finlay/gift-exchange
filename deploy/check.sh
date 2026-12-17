@@ -4,7 +4,8 @@
 #   ./check.sh <site domain>
 #
 # Run after starting or upgrading it, and by CI. It checks HTTPS (with a
-# real certificate, except for localhost), the redirect from plain HTTP,
+# real certificate, except for localhost, and a P-384 key), the redirect
+# from plain HTTP,
 # security headers, that the admin site isn't public, static files, that
 # Caddy's log leaves out private links, and that a client can't choose
 # the address used for sign-in lockouts by sending its own
@@ -28,6 +29,11 @@ get -D "$work/headers" -o "$work/page" "$site/signin/" || fail "no HTTPS"
 grep -q '^HTTP/[0-9.]* 200' "$work/headers" || fail "sign-in page: $(head -1 "$work/headers")"
 grep -q 'Sign in' "$work/page" || fail "sign-in page has no sign-in form"
 grep -qi '^strict-transport-security: max-age=' "$work/headers" || fail "no HSTS header"
+
+# The certificate's key is P-384, as the Caddyfile's key_type asks.
+curve=$(openssl s_client -connect 127.0.0.1:443 -servername "$domain" < /dev/null 2> /dev/null |
+    openssl x509 -noout -text 2> /dev/null | sed -n 's/^ *NIST CURVE: //p')
+[ "$curve" = P-384 ] || fail "the certificate's key isn't P-384 (${curve:-not found}): see SELF-HOSTING.md"
 grep -qi "^content-security-policy: default-src 'none'" "$work/headers" || fail "no CSP header"
 ! grep -qi '^server:' "$work/headers" || fail "Server header present"
 
