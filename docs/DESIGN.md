@@ -68,15 +68,24 @@ gunicorn, with no access log (participants' links carry tokens) and no
 control socket. It's built for ARM only, the server's architecture, on
 GitHub's ARM runners.
 
+The second stage also runs `apt-get upgrade`, since Debian's security
+fixes reach its repository days or weeks before the base image is
+rebuilt with them. CI builds that stage without its cache, so every
+build, daily included, has the newest fixes, and its SBOM records which
+versions. That trades away part of reproducibility: rebuilding a commit
+later can give newer packages. But images aren't rebuilt for a release
+(the release is the image `main` built for that commit, kept by digest),
+and pinning fixed versions (tried until #68) broke whenever Debian
+replaced one, since its repository keeps only the newest.
+
 **The Alpine image** (`Dockerfile.alpine`) is the same, on
 `python:3.13-alpine`: musl rather than glibc, and fewer packages, so a
 smaller image with less to scan. The dependencies with compiled parts
 (`cryptography`, `argon2-cffi`) come as wheels built for musl, so nothing
 is compiled. It runs `apk upgrade` as it's built, since Alpine's fixes
 reach its repository before the base image is rebuilt, and Alpine keeps
-only the newest version of each package (so pinning, as the Debian
-image has done for Debian's fixes, would break the build with each new
-fix). It's published alongside the Debian image, with `-alpine` on
+only the newest version of each package (so it's upgraded rather than
+pinned, as with Debian). It's published alongside the Debian image, with `-alpine` on
 each tag, so the two can be compared (findings especially), and a site
 can run either. Fewer findings isn't only fewer packages: Debian's
 security tracker lists every CVE that touches a package, including ones
@@ -103,8 +112,6 @@ have a fix.
 The daily run catches newly reported vulnerabilities in an unchanged
 image, and publishes what Dependabot merged (its merges don't start
 workflows). Dependabot also updates the base images' digests weekly.
-When the base image lacks a Debian fix that the scan needs, the
-Dockerfile installs it, pinned, until the base catches up.
 
 **Running it** (`deploy/`): `compose.yaml` runs the app and Caddy. Only
 Caddy is reachable from outside (ports 80 and 443). Both containers have
