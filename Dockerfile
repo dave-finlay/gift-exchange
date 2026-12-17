@@ -25,25 +25,6 @@ RUN DJANGO_DEBUG=1 DATA_DIR=/tmp/data STATIC_ROOT=/app/static \
 
 # Run: the same base, without uv or the source, as an unprivileged user.
 FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
-# Stopgap until the base image is rebuilt with Debian's fixes for zlib
-# (CVE-2026-76844 and CVE-2026-85091) and glibc (CVE-2026-5435 and
-# CVE-2026-19499), which fail the scan: install those versions, pinned,
-# so a commit still decides the image's packages. Once the base has a
-# package's fix, this fails the build, so its pin gets removed rather
-# than lingering.
-ARG FIXED="zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
-    libc6=2.41-12+deb13u5 libc-bin=2.41-12+deb13u5"
-RUN for pin in $FIXED; do \
-      package=${pin%%=*} version=${pin#*=}; \
-      if dpkg --compare-versions \
-           "$(dpkg-query -W -f '${Version}' "$package")" ge "$version"; then \
-        echo "The base image now has $package $version: remove its pin" >&2; \
-        exit 1; \
-      fi; \
-    done \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends $FIXED \
-    && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --no-create-home \
        --shell /usr/sbin/nologin app \
