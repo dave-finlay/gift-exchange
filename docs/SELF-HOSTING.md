@@ -217,6 +217,15 @@ provider).
   docker compose pull && docker compose up --detach --wait && ./check.sh <your domain>
   ```
   The app brings its database up to date when it starts.
+- **Upgrading to P-384 keys** (the `Caddyfile`'s `key_type p384`, from
+  December 2026): Caddy may keep the certificate it has, with its P-256
+  key, until it renews it, and `check.sh` says so. To switch now, remove
+  the stored certificate and restart Caddy, which gets a new one (one
+  more from Let's Encrypt, well inside its limits):
+  ```sh
+  docker compose exec caddy sh -c 'rm -rf /data/caddy/certificates/*/<your domain>'
+  docker compose restart caddy && ./check.sh <your domain>
+  ```
 - **After changing `site.env` or a secret:**
   `docker compose up --detach --wait --force-recreate`.
 - **Logs:** `docker compose logs app` or `docker compose logs caddy`.

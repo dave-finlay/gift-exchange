@@ -4,6 +4,11 @@
 {
 	# Nothing changes Caddy's configuration while it runs.
 	admin off
+
+	# P-384 keys for the site's certificates, not Caddy's default P-256,
+	# which December 2026's news on elliptic curves puts in doubt: Chrome
+	# and Let's Encrypt advise moving off it.
+	key_type p384
 }
 
 {$SITE_DOMAIN} {$EXTRA_DOMAINS} {
