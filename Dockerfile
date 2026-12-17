@@ -24,7 +24,18 @@ RUN DJANGO_DEBUG=1 DATA_DIR=/tmp/data STATIC_ROOT=/app/static \
     --settings giftexchange.settings
 
 # Run: the same base, without uv or the source, as an unprivileged user.
-FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+# CI builds this stage without its layer cache (image.yml), so that
+# the upgrade below runs every time.
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS run
+# Debian's security fixes, which reach its security repository before the
+# base image is rebuilt with them. Upgraded rather than pinned: Debian
+# keeps only the newest version of each package there, so a pinned one
+# disappears with the next fix and breaks the build. So each build, daily
+# included, has the newest packages of the base's Debian release, and its
+# SBOM records which.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --no-create-home \
        --shell /usr/sbin/nologin app \

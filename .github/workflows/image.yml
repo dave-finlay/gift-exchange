@@ -41,15 +41,16 @@ jobs:
             dockerfile: Dockerfile
             suffix: ""
             category: grype
-            no-cache: ""
+            # Its final stage upgrades Debian's packages, so it's never
+            # taken from the cache: each build gets Debian's newest fixes.
+            no-cache: run
           - variant: alpine
             dockerfile: Dockerfile.alpine
             suffix: -alpine
             # Each image's scan results under their own category, so that
             # uploading one image's doesn't close the other's alerts.
             category: grype-alpine
-            # Its final stage runs apk upgrade, so it's never taken from
-            # the cache: each build gets Alpine's newest fixes.
+            # Likewise with apk upgrade, for Alpine's fixes.
             no-cache: run
     timeout-minutes: 20
     permissions:
